@@ -9,6 +9,25 @@ export const hiddenPersonPalettes=Object.freeze({
  building:Object.freeze({body:0x928b7b,limbs:0x706e64,head:0x847d70})
 })
 
+function surfaceTexture(seed){
+ const size=16,data=new Uint8Array(size*size*4)
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const cell=(x>>1)+(y>>1)*8
+  const n=(cell*37+seed*53+cell*cell*11)%19
+  const shade=n<3?190:n>15?230:211
+  const i=(y*size+x)*4
+  data[i]=data[i+1]=data[i+2]=shade
+  data[i+3]=255
+ }
+ const texture=new T.DataTexture(data,size,size,T.RGBAFormat)
+ texture.colorSpace=T.SRGBColorSpace
+ texture.magFilter=T.LinearFilter
+ texture.minFilter=T.LinearFilter
+ texture.generateMipmaps=false
+ texture.needsUpdate=true
+ return texture
+}
+
 // A compact, low-detail silhouette that can take colours from its hiding spot.
 // Keep it as ordinary meshes: the campus renderer batches static architecture.
 export function createHiddenPerson({setting='grass',colors={}}={}){
@@ -18,9 +37,9 @@ export function createHiddenPerson({setting='grass',colors={}}={}){
  const person=new T.Group()
  person.name='hidden-person'
  const materials={
-  body:new T.MeshStandardMaterial({color:body,roughness:.96}),
-  limbs:new T.MeshStandardMaterial({color:limbs,roughness:.98}),
-  head:new T.MeshStandardMaterial({color:head,roughness:.96})
+  body:new T.MeshStandardMaterial({color:body,map:surfaceTexture(1),roughness:.96}),
+  limbs:new T.MeshStandardMaterial({color:limbs,map:surfaceTexture(4),roughness:.98}),
+  head:new T.MeshStandardMaterial({color:head,map:surfaceTexture(7),roughness:.96})
  }
  function capsule(name,radius,length,material,x,y,z,angle=0){
   const mesh=new T.Mesh(new T.CapsuleGeometry(radius,length,3,8),materials[material])
