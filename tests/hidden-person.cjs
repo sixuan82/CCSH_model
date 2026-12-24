@@ -25,4 +25,7 @@ assert.equal(alternate.children.find(mesh=>mesh.name==='head').material.color.ge
 assert.deepEqual(Object.keys(hiddenPersonPalettes),['grass','cement','brick','tree','garden','building'])
 for(const setting of Object.keys(hiddenPersonPalettes))assert.equal(createHiddenPerson({setting}).children.length,6)
 assert.throws(()=>createHiddenPerson({setting:'unknown'}),/Unknown hidden person setting/)
+const small=createHiddenPerson({scale:.8})
+small.updateMatrixWorld(true)
+assert.ok(Math.abs(new Box3().setFromObject(small).max.y-.8*bounds.max.y)<1e-6)
 console.log('hidden person model: OK')
