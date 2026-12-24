@@ -72,9 +72,11 @@ picker.onchange=()=>{
  picker.selectedIndex=0;picker.blur()
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
-const hiddenPeople=[{id:'library-walk',object:createHiddenPerson({setting:'cement'})}]
-hiddenPeople[0].object.position.set(39,0,-20)
-for(const {object} of hiddenPeople)scene.add(object)
+const hiddenPeople=[
+ {id:'library-walk',object:createHiddenPerson({setting:'cement'}),position:[39,0,-20]},
+ {id:'court-green',object:createHiddenPerson({setting:'grass'}),position:[20,0,1]}
+]
+for(const {object,position} of hiddenPeople){object.position.set(...position);scene.add(object)}
 const shutter=bikeShutter(scene)
 applyWestGrade(batches,scene)
 const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
