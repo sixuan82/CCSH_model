@@ -30,12 +30,13 @@ function surfaceTexture(seed){
 
 // A compact, low-detail silhouette that can take colours from its hiding spot.
 // Keep it as ordinary meshes: the campus renderer batches static architecture.
-export function createHiddenPerson({setting='grass',colors={}}={}){
+export function createHiddenPerson({setting='grass',colors={},scale=1}={}){
  const base=hiddenPersonPalettes[setting]
  if(!base)throw new RangeError(`Unknown hidden person setting: ${setting}`)
  const {body,limbs,head}=Object.assign({},base,colors)
  const person=new T.Group()
  person.name='hidden-person'
+ person.scale.setScalar(scale)
  const materials={
   body:new T.MeshStandardMaterial({color:body,map:surfaceTexture(1),roughness:.96}),
   limbs:new T.MeshStandardMaterial({color:limbs,map:surfaceTexture(4),roughness:.98}),

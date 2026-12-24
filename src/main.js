@@ -73,8 +73,8 @@ picker.onchange=()=>{
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
 const hiddenPeople=[
- {id:'library-walk',object:createHiddenPerson({setting:'cement'}),position:[39,0,-20]},
- {id:'court-green',object:createHiddenPerson({setting:'grass'}),position:[20,0,1]}
+ {id:'library-walk',object:createHiddenPerson({setting:'cement',scale:.86}),position:[39.4,0,-19.6]},
+ {id:'court-green',object:createHiddenPerson({setting:'grass',scale:.82}),position:[20,0,2.1]}
 ]
 for(const {object,position} of hiddenPeople){object.position.set(...position);scene.add(object)}
 const shutter=bikeShutter(scene)
