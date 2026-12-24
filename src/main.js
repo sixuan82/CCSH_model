@@ -36,6 +36,8 @@ import {buildViews} from './controls/viewpoints.js'
 import {buildPassages} from './routes/passages.js'
 import {buildViewList} from './controls/tour-views.js'
 import {buildFinalize} from './core/finalize.js'
+import {createHiddenPerson} from './game/hidden-person.js'
+import {createCollection} from './game/collection.js'
 
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
@@ -70,6 +72,9 @@ picker.onchange=()=>{
  picker.selectedIndex=0;picker.blur()
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
+const hiddenPeople=[{id:'library-walk',object:createHiddenPerson({setting:'cement'})}]
+hiddenPeople[0].object.position.set(39,0,-20)
+for(const {object} of hiddenPeople)scene.add(object)
 const shutter=bikeShutter(scene)
 applyWestGrade(batches,scene)
 const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
@@ -107,6 +112,31 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
 })
 const nav=input.view
 const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
+const collection=createCollection(hiddenPeople.map(({id})=>id))
+const collectStatus=document.querySelector('#collectStatus'),restartCollect=document.querySelector('#restartCollect')
+const pickupRay=new T.Raycaster(),pickupPoint=new T.Vector2()
+function showCollection(){
+ const {found,total,complete}=collection.status()
+ collectStatus.textContent=complete?'全數找到！':`已找到 ${found}／${total}`
+ restartCollect.hidden=!complete
+}
+showCollection()
+let pointerStart=null
+r.domElement.addEventListener('pointerdown',e=>{pointerStart=e.button===0?[e.clientX,e.clientY]:null},{passive:true})
+r.domElement.addEventListener('pointerup',e=>{
+ if(!pointerStart)return
+ const [sx,sy]=pointerStart;pointerStart=null
+ if(e.button!==0||topView||Math.hypot(e.clientX-sx,e.clientY-sy)>7)return
+ const rect=r.domElement.getBoundingClientRect()
+ pickupPoint.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2)
+ pickupRay.setFromCamera(pickupPoint,cam)
+ for(const item of hiddenPeople){
+  if(!item.object.visible||!pickupRay.intersectObject(item.object,true).length)continue
+  if(collection.collect(item.id)){item.object.visible=false;showCollection()}
+  break
+ }
+},{passive:true})
+restartCollect.onclick=()=>{collection.reset();for(const item of hiddenPeople)item.object.visible=true;showCollection()}
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)

@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict')
+const {buildSync}=require('esbuild')
+const lib={exports:{}}
+Function('exports','module',buildSync({entryPoints:['src/game/collection.js'],bundle:true,write:false,platform:'node'}).outputFiles[0].text)(lib.exports,lib)
+const {createCollection}=lib.exports
+const game=createCollection(['tree','wall'])
+assert.deepEqual(game.status(),{found:0,total:2,complete:false})
+assert.equal(game.collect('tree'),true)
+assert.equal(game.collect('tree'),false)
+assert.equal(game.has('tree'),true)
+assert.deepEqual(game.status(),{found:1,total:2,complete:false})
+assert.equal(game.collect('wall'),true)
+assert.deepEqual(game.status(),{found:2,total:2,complete:true})
+game.reset()
+assert.deepEqual(game.status(),{found:0,total:2,complete:false})
+assert.throws(()=>game.collect('missing'),/Unknown collection item/)
+assert.throws(()=>createCollection(['same','same']),/must be unique/)
+console.log('collection state: OK')

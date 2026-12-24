@@ -56,8 +56,14 @@ header,.air:before,#touchTip{pointer-events:none}
  .expanded #pad,.expanded #resetView{display:none}
  .air #names,.air #angle,.air:before{background:#102e2d99}
 }
+#collect{position:fixed;z-index:4;right:18px;top:100px;padding:10px 12px;border-radius:12px;background:#102e2de8;backdrop-filter:blur(12px);box-shadow:0 6px 24px #13242125;color:white}
+#collect small{margin-top:5px}
+#restartCollect:not([hidden]){display:inline-block}
+.air #collect{display:none}
+@media(pointer:coarse),(max-width:650px){#collect{top:12px;right:12px;padding:7px 9px;font-size:12px}#restartCollect{padding:6px 9px}}
 </style><button id="more" aria-label="展開地點選單" aria-expanded="false">•••</button><div id="routeHint" hidden></div><button id="names">隱藏樓名</button><button id="angle">切換斜視</button><header><small>CCSH　/　臺南　·　12.18 估模</small>家齊高中　校園漫遊</header>
 <aside><canvas id="map" width="208" height="160"></canvas></aside>
+<section id="collect" aria-live="polite"><span id="collectStatus">已找到 0／1</span><small>走近小人後點擊／輕觸收集</small><button id="restartCollect" hidden>重新開始</button></section>
 <select aria-label="校內與沿街視角"><option disabled selected>校內與沿街視角</option></select><footer><button id="mode">鳥瞰</button><button>校門</button><button>操場</button><button>信義樓</button><button>仁愛樓</button><div id="hint">WASD 或方向鍵移動　·　拖曳環顧　·　Shift 快走　·　M 切換鳥瞰</div></footer>
 <div id="pad" aria-label="移動搖桿"><span></span></div>
 <button id="resetView" hidden>重設縮放</button>

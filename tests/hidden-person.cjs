@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict')
+const {buildSync}=require('esbuild')
+const lib={exports:{}}
+const code=buildSync({stdin:{contents:'export {Box3} from "three"; export {createHiddenPerson,hiddenPersonPalettes} from "./src/game/hidden-person.js"',resolveDir:process.cwd()},bundle:true,write:false,platform:'node'}).outputFiles[0].text
+Function('exports','module',code)(lib.exports,lib)
+const {Box3,createHiddenPerson,hiddenPersonPalettes}=lib.exports
+const person=createHiddenPerson()
+person.updateMatrixWorld(true)
+const bounds=new Box3().setFromObject(person)
+const pieces=[]
+person.traverse(object=>{if(object.isMesh)pieces.push(object)})
+assert.equal(person.name,'hidden-person')
+assert.equal(pieces.length,6)
+assert.deepEqual(pieces.map(mesh=>mesh.name).sort(),['body','head','left-arm','left-leg','right-arm','right-leg'])
+assert.ok(Math.abs(bounds.min.y)<1e-6)
+assert.ok(bounds.max.y>.76&&bounds.max.y<.79)
+assert.ok(pieces.every(mesh=>mesh.castShadow&&mesh.receiveShadow))
+assert.equal(pieces.find(mesh=>mesh.name==='body').material.color.getHex(),0x5c7048)
+assert.equal(pieces.find(mesh=>mesh.name==='left-leg').material.color.getHex(),0x48593b)
+const alternate=createHiddenPerson({setting:'brick',colors:{body:0x70624d,limbs:0x514839,head:0x74654f}})
+assert.equal(alternate.children.find(mesh=>mesh.name==='body').material.color.getHex(),0x70624d)
+assert.equal(alternate.children.find(mesh=>mesh.name==='head').material.color.getHex(),0x74654f)
+assert.deepEqual(Object.keys(hiddenPersonPalettes),['grass','cement','brick','tree','garden','building'])
+for(const setting of Object.keys(hiddenPersonPalettes))assert.equal(createHiddenPerson({setting}).children.length,6)
+assert.throws(()=>createHiddenPerson({setting:'unknown'}),/Unknown hidden person setting/)
+console.log('hidden person model: OK')
