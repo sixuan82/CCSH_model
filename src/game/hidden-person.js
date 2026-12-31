@@ -13,7 +13,14 @@ export const hiddenPersonPalettes=Object.freeze({
  yellow:Object.freeze({body:0xffb515,limbs:0xe7a715,head:0xf7ae15})
 })
 
+const textureCache=new Map(),geometryCache=new Map()
+function sharedGeometry(key,create){
+ if(!geometryCache.has(key))geometryCache.set(key,create())
+ return geometryCache.get(key)
+}
 function surfaceTexture(seed,wall=false,muted=false){
+ const key=[seed,wall,muted].join(':')
+ if(textureCache.has(key))return textureCache.get(key)
  const size=16,data=new Uint8Array(size*size*4)
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const cell=(x>>1)+(y>>1)*8
@@ -30,6 +37,7 @@ function surfaceTexture(seed,wall=false,muted=false){
  texture.minFilter=T.LinearFilter
  texture.generateMipmaps=false
  texture.needsUpdate=true
+ textureCache.set(key,texture)
  return texture
 }
 
@@ -48,7 +56,7 @@ export function createHiddenPerson({setting='grass',colors={},scale=1,pose='stan
   head:new T.MeshStandardMaterial({color:head,map:surfaceTexture(7,pose==='wall',pose==='lying'),roughness:.96})
  }
  function capsule(name,radius,length,material,x,y,z,angle=0){
-  const mesh=new T.Mesh(new T.CapsuleGeometry(radius,length,3,8),materials[material])
+  const mesh=new T.Mesh(sharedGeometry('capsule:'+radius+':'+length,()=>new T.CapsuleGeometry(radius,length,3,8)),materials[material])
   mesh.name=name
   mesh.position.set(x,y,z)
   mesh.rotation.z=angle
@@ -62,7 +70,7 @@ export function createHiddenPerson({setting='grass',colors={},scale=1,pose='stan
   person.scale.set(scale,scale,scale*.48)
   function limb(name,from,to,radius,material){
    const a=new T.Vector3(...from),b=new T.Vector3(...to),direction=b.clone().sub(a)
-   const mesh=new T.Mesh(new T.CapsuleGeometry(radius,direction.length(),3,8),materials[material])
+   const mesh=new T.Mesh(sharedGeometry('capsule:'+radius+':'+direction.length(),()=>new T.CapsuleGeometry(radius,direction.length(),3,8)),materials[material])
    mesh.name=name
    mesh.position.copy(a).add(b).multiplyScalar(.5)
    mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),direction.normalize())
@@ -75,7 +83,7 @@ export function createHiddenPerson({setting='grass',colors={},scale=1,pose='stan
    limb(side<0?'left-forearm':'right-forearm',[side*.23,.60,0],[side*.25,.76,0],.034,'body')
    capsule(side<0?'left-leg':'right-leg',.044,.172,'limbs',side*.052,.13,0,side*.05)
   }
-  const head=new T.Mesh(new T.SphereGeometry(.091,12,8),materials.head)
+  const head=new T.Mesh(sharedGeometry('head',()=>new T.SphereGeometry(.091,12,8)),materials.head)
   head.name='head';head.position.set(0,.686,0)
   head.castShadow=head.receiveShadow=true
   person.add(head)
@@ -86,7 +94,7 @@ export function createHiddenPerson({setting='grass',colors={},scale=1,pose='stan
  capsule('right-arm',.037,.17,'limbs',.143,.445,0,.2)
  capsule('left-leg',.044,.172,'limbs',-.061,.13,0)
  capsule('right-leg',.044,.172,'limbs',.061,.13,0)
- const face=new T.Mesh(new T.SphereGeometry(.091,12,8),materials.head)
+ const face=new T.Mesh(sharedGeometry('head',()=>new T.SphereGeometry(.091,12,8)),materials.head)
  face.name='head'
  face.position.set(0,.686,0)
  face.castShadow=face.receiveShadow=true

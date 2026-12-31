@@ -1,0 +1,63 @@
+{
+  "stage": 282,
+  "profile": "desktop",
+  "chrome": "159.0.8154.113",
+  "load": 12350,
+  "walkMs": 13.2,
+  "instances": 76172,
+  "duplicates": 0,
+  "geometries": 1079,
+  "textures": 92,
+  "heapMB": 87,
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A721) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "rows": [
+    {
+      "name": "gate",
+      "calls": 595,
+      "triangles": 1072258,
+      "ms": [
+        48.9,
+        37.3,
+        36.4,
+        40.1,
+        52.6
+      ]
+    },
+    {
+      "name": "turn",
+      "calls": 143,
+      "triangles": 410232,
+      "ms": [
+        24.1,
+        23.1,
+        21.4,
+        21.6,
+        26.8
+      ]
+    },
+    {
+      "name": "study",
+      "calls": 304,
+      "triangles": 881706,
+      "ms": [
+        52.8,
+        30.4,
+        29.4,
+        29.6,
+        38.1
+      ]
+    },
+    {
+      "name": "court",
+      "calls": 266,
+      "triangles": 302221,
+      "ms": [
+        23.7,
+        24.8,
+        23.2,
+        23.8,
+        27.4
+      ]
+    }
+  ]
+}

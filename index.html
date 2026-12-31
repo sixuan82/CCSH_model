@@ -61,7 +61,8 @@ header,.air:before,#touchTip{pointer-events:none}
 #restartCollect:not([hidden]){display:inline-block}
 .air #collect{display:none}
 @media(pointer:coarse),(max-width:650px){#collect{top:12px;right:12px;padding:7px 9px;font-size:12px}#restartCollect{padding:6px 9px}}
-#collect{max-width:min(270px,42vw)}
+#collect{top:210px;max-width:min(270px,42vw)}
+@media(pointer:coarse),(max-width:650px){#collect{top:12px}}
 #personHint{font-size:12px;line-height:1.5;color:#d2e1df;margin-top:5px}
 #nextHint{font-size:12px;padding:5px 8px}
 #victory{position:fixed;z-index:8;inset:0;background:#102e2dbb;display:grid;place-items:center}

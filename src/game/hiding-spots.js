@@ -3,11 +3,11 @@ import {northLevels} from '../routes/north-levels.js'
 // Anchors sit beside the walking line. Heights follow the local gallery datum.
 // Rotation points the shallow side of the figure towards the wall.
 const north=(floor,x,landmark,setting='tile')=>({
- floor,position:[x,northLevels[floor-1]+.02,-29.08],yaw:Math.PI,setting,
+ floor,position:[x,northLevels[floor-1]+.02,-29.08],yaw:Math.PI,pose:'wall',setting,
  hint:floor+' 樓，信義樓／教資中心外廊，靠教室側的'+landmark
 })
 const east=(floor,z,landmark,setting='renai')=>({
- floor,position:[48.04,northLevels[floor-1]+.02,z],yaw:Math.PI/2,setting,
+ floor,position:[48.04,northLevels[floor-1]+.02,z],yaw:Math.PI/2,pose:'wall',setting,
  hint:floor+' 樓，仁愛樓外廊，靠窗側的'+landmark
 })
 const south=(floor,x,landmark,setting='tile')=>({
@@ -18,7 +18,7 @@ const ground=(x,z,landmark,setting,y=0,yaw=0)=>({
  floor:1,position:[x,y,z],yaw,setting,pose:setting==='yellow'?'wall':'lying',hint:'一樓，'+landmark
 })
 export const hidingSpots=[
- ground(44.686,-22.107,'圖書館黃色入口旁的門柱','yellow',1.129,-Math.PI/4),
+ ground(44.686,-22.107,'圖書館黃色入口旁的門柱','yellow',1.129,3*Math.PI/4),
  ground(39.0,-12,'圖書館木花架柱旁','tree',0,0),
  ground(5.5,35.42,'穿堂東側的公告板底座旁','building',0,Math.PI/2),
  ground(-16,50.55,'忠孝樓西棟紅磚路邊緣','brick',0,Math.PI/2),
@@ -34,7 +34,7 @@ export const hidingSpots=[
  north(4,17,'洗手槽西側'),north(4,35,'花架東側'),
  east(4,-20.3,'北端窗框'),east(4,15.53,'南側長廊窗框'),
  ...[2,3,4].map(f=>south(f,20,'東側欄牆旁的地板','cement')),
- ...[2,3,4].map(f=>south(f,32.25,'花盆旁的地板','cement'))
+ ...[2,3,4].map(f=>south(f,30.8,'花盆旁的地板','cement'))
 ]
 
 function shuffle(items,random){

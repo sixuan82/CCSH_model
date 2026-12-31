@@ -17,4 +17,5 @@ for(let round=0;round<300;round++){
  previous=spots
 }
 assert.ok(hidingSpots.every(s=>s.position.every(Number.isFinite)&&s.hint))
+assert.ok(hidingSpots.every(s=>['wall','lying'].includes(s.pose)))
 console.log('hiding spots: 300 rounds OK')
