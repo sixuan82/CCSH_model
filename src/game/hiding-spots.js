@@ -3,8 +3,11 @@ import {northLevels} from '../routes/north-levels.js'
 // Anchors sit beside the walking line. Heights follow the local gallery datum.
 // Rotation points the shallow side of the figure towards the wall.
 const north=(floor,x,landmark,setting='tile')=>({
- floor,position:[x,northLevels[floor-1]+.02,-29.08],yaw:Math.PI,pose:'wall',setting,
- hint:floor+' 樓，信義樓／教資中心外廊，靠教室側的'+landmark
+ floor,position:[x,northLevels[floor-1]+.02,-29.08],
+ yaw:[17,35].includes(x)?Math.PI:Math.PI/2,
+ pose:[17,35].includes(x)?'wall':'lying',
+ setting:[17,35].includes(x)?setting:'cement',
+ hint:floor+' 樓，信義樓／教資中心外廊，靠教室側的'+landmark+([17,35].includes(x)?'':'地板邊緣')
 })
 const east=(floor,z,landmark,setting='renai')=>({
  floor,position:[48.04,northLevels[floor-1]+.02,z],yaw:Math.PI/2,pose:'wall',setting,
@@ -19,11 +22,11 @@ const ground=(x,z,landmark,setting,y=0,yaw=0)=>({
 })
 export const hidingSpots=[
  ground(44.686,-22.107,'圖書館黃色入口旁的門柱','yellow',1.129,3*Math.PI/4),
- ground(39.0,-12,'圖書館木花架柱旁','tree',0,0),
- ground(5.5,35.42,'穿堂東側的公告板底座旁','building',0,Math.PI/2),
+ ground(39.0,-12,'圖書館木花架柱旁的地板','cement',0,0),
+ ground(5.5,35.42,'穿堂東側的公告板底座旁','cement',0,Math.PI/2),
  ground(-16,50.55,'忠孝樓西棟紅磚路邊緣','brick',0,Math.PI/2),
  ground(7.8,28.4,'穿堂出口階梯西側邊緣','cement',0,0),
- ground(40.2,-15.9,'圖書館木花架南端旁','building',0,Math.PI/2),
+ ground(40.2,-15.9,'圖書館木花架南端旁的地板','cement',0,Math.PI/2),
  north(2,-5.5,'西段圓窗'),north(2,1,'西段圓窗東側'),
  north(2,7.3,'教室門邊'),north(2,12.8,'教資中心轉角'),
  east(2,-20.3,'北端窗框'),east(2,8,'長廊中段窗框'),
