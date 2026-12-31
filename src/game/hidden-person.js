@@ -92,3 +92,16 @@ export function createHiddenPerson({setting='grass',colors={},scale=1,pose='stan
  person.add(face)
  return person
 }
+
+
+// Clones retain independent transforms and visibility while sharing GPU resources.
+export function createPersonLibrary(){
+ const templates=new Map()
+ return function makePerson({setting='grass',pose='standing',scale=1}={}){
+  const key=setting+':'+pose
+  if(!templates.has(key))templates.set(key,createHiddenPerson({setting,pose}))
+  const person=templates.get(key).clone(true)
+  person.scale.multiplyScalar(scale)
+  return person
+ }
+}

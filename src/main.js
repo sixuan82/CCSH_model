@@ -36,7 +36,7 @@ import {buildViews} from './controls/viewpoints.js'
 import {buildPassages} from './routes/passages.js'
 import {buildViewList} from './controls/tour-views.js'
 import {buildFinalize} from './core/finalize.js'
-import {createHiddenPerson} from './game/hidden-person.js'
+import {createPersonLibrary} from './game/hidden-person.js'
 import {createCollection} from './game/collection.js'
 import {hidingSpots,chooseHidingSpots} from './game/hiding-spots.js'
 
@@ -73,8 +73,9 @@ picker.onchange=()=>{
  picker.selectedIndex=0;picker.blur()
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
+const makePerson=createPersonLibrary()
 const allPeople=hidingSpots.map((spot,i)=>{
- const object=createHiddenPerson({setting:spot.setting,scale:spot.floor===1?.72:.78,pose:spot.pose==='lying'?'lying':'wall'})
+ const object=makePerson({setting:spot.setting,scale:spot.floor===1?.72:.78,pose:spot.pose==='lying'?'lying':'wall'})
  object.position.set(...spot.position)
  if(spot.floor===1){
   const [u,,v]=spot.position,h=elevation(u,v)

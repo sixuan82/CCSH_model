@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict')
 const {buildSync}=require('esbuild')
 const lib={exports:{}}
-const code=buildSync({stdin:{contents:'export {Box3} from "three"; export {createHiddenPerson,hiddenPersonPalettes} from "./src/game/hidden-person.js"',resolveDir:process.cwd()},bundle:true,write:false,platform:'node'}).outputFiles[0].text
+const code=buildSync({stdin:{contents:'export {Box3} from "three"; export {createHiddenPerson,createPersonLibrary,hiddenPersonPalettes} from "./src/game/hidden-person.js"',resolveDir:process.cwd()},bundle:true,write:false,platform:'node'}).outputFiles[0].text
 Function('exports','module',code)(lib.exports,lib)
-const {Box3,createHiddenPerson,hiddenPersonPalettes}=lib.exports
+const {Box3,createHiddenPerson,createPersonLibrary,hiddenPersonPalettes}=lib.exports
 const person=createHiddenPerson()
 person.updateMatrixWorld(true)
 const bounds=new Box3().setFromObject(person)
@@ -32,4 +32,13 @@ assert.throws(()=>createHiddenPerson({setting:'unknown'}),/Unknown hidden person
 const small=createHiddenPerson({scale:.8})
 small.updateMatrixWorld(true)
 assert.ok(Math.abs(new Box3().setFromObject(small).max.y-.8*bounds.max.y)<1e-6)
+const makePerson=lib.exports.createPersonLibrary()
+const first=makePerson({setting:'tile',pose:'wall',scale:.7})
+const second=makePerson({setting:'tile',pose:'wall',scale:.8})
+assert.notEqual(first,second)
+assert.equal(first.children[0].geometry,second.children[0].geometry)
+assert.equal(first.children[0].material,second.children[0].material)
+assert.notEqual(first.scale.x,second.scale.x)
+first.visible=false
+assert.equal(second.visible,true)
 console.log('hidden person model: OK')
