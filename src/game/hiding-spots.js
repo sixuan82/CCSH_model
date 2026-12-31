@@ -6,8 +6,8 @@ const north=(floor,x,landmark,setting='tile')=>({
  floor,position:[x,northLevels[floor-1]+.02,-29.08],yaw:Math.PI,setting,
  hint:floor+' 樓，信義樓／教資中心外廊，靠教室側的'+landmark
 })
-const east=(floor,z,landmark,setting='window')=>({
- floor,position:[47.91,northLevels[floor-1]+.02,z],yaw:Math.PI/2,setting,
+const east=(floor,z,landmark,setting='renai')=>({
+ floor,position:[48.04,northLevels[floor-1]+.02,z],yaw:Math.PI/2,setting,
  hint:floor+' 樓，仁愛樓外廊，靠窗側的'+landmark
 })
 const south=(floor,x,landmark,setting='tile')=>({
@@ -29,10 +29,10 @@ export const hidingSpots=[
  east(2,-20.3,'北端窗框'),east(2,8,'長廊中段窗框'),
  north(3,-5.5,'西段圓窗'),north(3,.8,'圓窗東側'),
  north(3,12.8,'教資中心轉角'),north(3,22.8,'洗手槽旁'),
- east(3,-20.3,'北端窗框'),east(3,17,'南側長廊窗框'),
+ east(3,-20.3,'北端窗框'),east(3,15.53,'南側長廊窗框'),
  north(4,-5.5,'西段圓窗'),north(4,12.8,'教資中心轉角'),
  north(4,17,'洗手槽西側'),north(4,35,'花架東側'),
- east(4,-20.3,'北端窗框'),east(4,17,'南側長廊窗框'),
+ east(4,-20.3,'北端窗框'),east(4,15.53,'南側長廊窗框'),
  ...[2,3,4].map(f=>south(f,20,'東側欄牆旁的地板','cement')),
  ...[2,3,4].map(f=>south(f,32.25,'花盆旁的地板','cement'))
 ]

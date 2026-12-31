@@ -9,6 +9,7 @@ export const hiddenPersonPalettes=Object.freeze({
  building:Object.freeze({body:0x928b7b,limbs:0x706e64,head:0x847d70}),
  tile:Object.freeze({body:0xdad7c9,limbs:0xcac6b9,head:0xd4d0c3}),
  window:Object.freeze({body:0x596665,limbs:0x505e5c,head:0x606b68}),
+ renai:Object.freeze({body:0xeaf0ee,limbs:0xdce3e1,head:0xe3e9e7}),
  yellow:Object.freeze({body:0xffb515,limbs:0xe7a715,head:0xf7ae15})
 })
 
