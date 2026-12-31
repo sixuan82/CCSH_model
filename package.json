@@ -8,7 +8,8 @@
     "build:pages": "npm run build && node scripts/package-pages.cjs",
     "bench": "node scripts/benchmark.cjs",
     "test:core": "node tests/geometry-audit.mjs && node tests/regions.mjs && node tests/surfaces.mjs && node tests/film-structure.cjs && node tests/north-apron.cjs && node tests/hidden-person.cjs && node tests/collection.cjs && node tests/hiding-spots.cjs",
-    "test:visibility": "node tests/game-visibility.cjs"
+    "test:visibility": "node tests/game-visibility.cjs",
+    "test:walk": "node tests/game-walk.cjs"
   },
   "keywords": [],
   "author": "",

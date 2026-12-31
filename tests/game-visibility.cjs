@@ -22,7 +22,16 @@ const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwr
     p.object.visible=false;pixels(b)
     let changed=0
     for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>9)changed++
-    results.push({id:p.id,hint:p.hint,changed})
+    let approachable=false
+    const floor=p.floor-1,base=p.object.position.y-(p.pose==='lying'?.105*(p.floor===1?.72:.78):0)
+    for(const radius of [.5,1,1.5,2,2.5]){
+     for(let i=0;i<16;i++){
+      const angle=i*Math.PI/8,u=center.x+radius*Math.cos(angle),v=center.z+radius*Math.sin(angle)
+      const move=walker.resolve(floor,null,u,v,u,v)
+      if(move&&move.deck===floor&&move.active===null&&Math.abs(walker.height(floor,null,u,v)-base)<.65)approachable=true
+     }
+    }
+    results.push({id:p.id,hint:p.hint,changed,approachable})
    }
    return results
   }`
@@ -30,7 +39,7 @@ const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwr
   await page.addScriptTag({content:js})
   const results=await page.evaluate(()=>window.checkSpots())
   console.log(JSON.stringify(results,null,2))
-  const low=results.filter(x=>x.changed<8)
+  const low=results.filter(x=>x.changed<8||!x.approachable)
   if(low.length){console.error('Low visibility:',low.map(x=>x.id).join(', '));process.exitCode=1}
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
