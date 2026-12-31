@@ -61,9 +61,16 @@ header,.air:before,#touchTip{pointer-events:none}
 #restartCollect:not([hidden]){display:inline-block}
 .air #collect{display:none}
 @media(pointer:coarse),(max-width:650px){#collect{top:12px;right:12px;padding:7px 9px;font-size:12px}#restartCollect{padding:6px 9px}}
+#collect{max-width:min(270px,42vw)}
+#personHint{font-size:12px;line-height:1.5;color:#d2e1df;margin-top:5px}
+#nextHint{font-size:12px;padding:5px 8px}
+#victory{position:fixed;z-index:8;inset:0;background:#102e2dbb;display:grid;place-items:center}
+#victory[hidden],#nextHint[hidden]{display:none}
+#victory article{background:#102e2d;padding:24px;border-radius:16px;text-align:center}
 </style><button id="more" aria-label="展開地點選單" aria-expanded="false">•••</button><div id="routeHint" hidden></div><button id="names">隱藏樓名</button><button id="angle">切換斜視</button><header><small>CCSH　/　臺南　·　12.18 估模</small>家齊高中　校園漫遊</header>
 <aside><canvas id="map" width="208" height="160"></canvas></aside>
-<section id="collect" aria-live="polite"><span id="collectStatus">已找到 0／1</span><small>走近小人後點擊／輕觸收集</small><button id="restartCollect" hidden>重新開始</button></section>
+<section id="collect" aria-live="polite"><span id="collectStatus">已找到 0／10</span><small>走近小人後點擊／輕觸收集</small><div id="personHint"></div><button id="nextHint">下一個提示</button><button id="restartCollect" hidden>重新開始</button></section>
+<section id="victory" hidden role="dialog" aria-modal="true" aria-label="完成遊戲"><article><h2>十隻都找到了！</h2><p id="victoryTime"></p><button id="playAgain">重新藏小人</button></article></section>
 <select aria-label="校內與沿街視角"><option disabled selected>校內與沿街視角</option></select><footer><button id="mode">鳥瞰</button><button>校門</button><button>操場</button><button>信義樓</button><button>仁愛樓</button><div id="hint">WASD 或方向鍵移動　·　拖曳環顧　·　Shift 快走　·　M 切換鳥瞰</div></footer>
 <div id="pad" aria-label="移動搖桿"><span></span></div>
 <button id="resetView" hidden>重設縮放</button>

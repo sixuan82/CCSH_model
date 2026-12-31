@@ -1,4 +1,4 @@
-import {applyWestGrade} from './environment/west-grade.js'
+import {siteOffset,applyWestGrade} from './environment/west-grade.js'
 import {bikeShutter} from "./buildings/parking/shutter.js"
 import {yanxiangCourt} from './buildings/west/yanxiang.js'
 import {westMove,westY,westStair,southRunOffset} from './buildings/zhongxiao/west-stair.js'
@@ -38,6 +38,7 @@ import {buildViewList} from './controls/tour-views.js'
 import {buildFinalize} from './core/finalize.js'
 import {createHiddenPerson} from './game/hidden-person.js'
 import {createCollection} from './game/collection.js'
+import {hidingSpots,chooseHidingSpots} from './game/hiding-spots.js'
 
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
@@ -72,11 +73,34 @@ picker.onchange=()=>{
  picker.selectedIndex=0;picker.blur()
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
-const hiddenPeople=[
- {id:'library-walk',object:createHiddenPerson({setting:'cement',scale:.86}),position:[39.4,0,-19.6]},
- {id:'court-green',object:createHiddenPerson({setting:'grass',scale:.82}),position:[20,0,2.1]}
-]
-for(const {object,position} of hiddenPeople){object.position.set(...position);scene.add(object)}
+const allPeople=hidingSpots.map((spot,i)=>{
+ const object=createHiddenPerson({setting:spot.setting,scale:spot.floor===1?.72:.78,pose:spot.pose==='lying'?'lying':'wall'})
+ object.position.set(...spot.position)
+ if(spot.floor===1){
+  const [u,,v]=spot.position,h=elevation(u,v)
+  object.position.y=h+siteOffset(u,h,v)+.01
+ }
+ object.rotation.order='YXZ'
+ object.rotation.y=spot.yaw
+ if(spot.pose==='lying'){
+  object.rotation.x=-Math.PI/2
+  object.position.y+=.105*(spot.floor===1?.72:.78)
+ }
+ object.visible=false
+ scene.add(object)
+ return {...spot,spot,id:'person-'+i,object}
+})
+let hiddenPeople=[],collection,roundStart=0,hintIndex=0
+function startRound(){
+ const spots=chooseHidingSpots(hiddenPeople.map(p=>p.spot))
+ const selected=new Set(spots)
+ for(const person of allPeople)person.object.visible=selected.has(person.spot)
+ hiddenPeople=spots.map(spot=>allPeople.find(p=>p.spot===spot))
+ collection=createCollection(hiddenPeople.map(p=>p.id))
+ roundStart=performance.now()
+ hintIndex=0
+}
+startRound()
 const shutter=bikeShutter(scene)
 applyWestGrade(batches,scene)
 const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
@@ -114,13 +138,29 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
 })
 const nav=input.view
 const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
-const collection=createCollection(hiddenPeople.map(({id})=>id))
+
 const collectStatus=document.querySelector('#collectStatus'),restartCollect=document.querySelector('#restartCollect')
 const pickupRay=new T.Raycaster(),pickupPoint=new T.Vector2()
+const hintText=document.querySelector('#personHint'),nextHint=document.querySelector('#nextHint')
+const victory=document.querySelector('#victory'),victoryTime=document.querySelector('#victoryTime')
+function showHint(){
+ const remaining=hiddenPeople.filter(p=>!collection.has(p.id))
+ if(!remaining.length){hintText.textContent='所有提示已完成';nextHint.hidden=true;return}
+ hintIndex%=remaining.length
+ hintText.textContent='提示 '+(hintIndex+1)+'／'+remaining.length+'　'+remaining[hintIndex].hint
+ nextHint.hidden=remaining.length<2
+}
+nextHint.onclick=()=>{hintIndex++;showHint()}
 function showCollection(){
  const {found,total,complete}=collection.status()
  collectStatus.textContent=complete?'全數找到！':`已找到 ${found}／${total}`
  restartCollect.hidden=!complete
+ showHint()
+ if(complete){
+  const seconds=Math.floor((performance.now()-roundStart)/1000)
+  victoryTime.textContent='完成時間 '+Math.floor(seconds/60)+' 分 '+seconds%60+' 秒'
+  victory.hidden=false
+ }
 }
 showCollection()
 let pointerStart=null
@@ -134,11 +174,17 @@ r.domElement.addEventListener('pointerup',e=>{
  pickupRay.setFromCamera(pickupPoint,cam)
  for(const item of hiddenPeople){
   if(!item.object.visible||!pickupRay.intersectObject(item.object,true).length)continue
-  if(collection.collect(item.id)){item.object.visible=false;showCollection()}
+  if(collection.collect(item.id)){item.object.visible=false;hintIndex=0;showCollection()}
   break
  }
 },{passive:true})
-restartCollect.onclick=()=>{collection.reset();for(const item of hiddenPeople)item.object.visible=true;showCollection()}
+function replay(){
+ victory.hidden=true
+ startRound()
+ showCollection()
+}
+restartCollect.onclick=replay
+document.querySelector('#playAgain').onclick=replay
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)

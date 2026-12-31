@@ -7,7 +7,7 @@
     "build": "esbuild src/main.js --bundle --minify --outfile=campus.js",
     "build:pages": "npm run build && node scripts/package-pages.cjs",
     "bench": "node scripts/benchmark.cjs",
-    "test:core": "node tests/geometry-audit.mjs && node tests/regions.mjs && node tests/surfaces.mjs && node tests/film-structure.cjs && node tests/north-apron.cjs && node tests/hidden-person.cjs && node tests/collection.cjs"
+    "test:core": "node tests/geometry-audit.mjs && node tests/regions.mjs && node tests/surfaces.mjs && node tests/film-structure.cjs && node tests/north-apron.cjs && node tests/hidden-person.cjs && node tests/collection.cjs && node tests/hiding-spots.cjs"
   },
   "keywords": [],
   "author": "",
